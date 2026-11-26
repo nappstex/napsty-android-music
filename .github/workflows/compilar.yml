@@ -1,0 +1,33 @@
+name: Compilar APK
+
+# Compila Napsty Music en los servidores de GitHub (ya traen el SDK de Android).
+# Se ejecuta solo al subir cambios, o a mano desde la pestaña Actions → Compilar APK → Run workflow.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Descomprimir el proyecto
+        run: unzip -q NapstyAndroid.zip
+
+      - name: Compilar Napsty Music (debug)
+        working-directory: NapstyAndroid
+        run: |
+          chmod +x gradlew
+          ./gradlew :napsty:assembleDebug --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: napsty-music-debug-apk
+          path: NapstyAndroid/napsty/build/outputs/apk/debug/*.apk
